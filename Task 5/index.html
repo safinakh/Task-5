@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyFlow — Student Productivity Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <span class="logo-icon">⚡</span>
+    <span class="logo-text">StudyFlow</span>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="#" class="nav-item active" data-section="dashboard"><span class="nav-icon">🏠</span><span>Dashboard</span></a>
+    <a href="#" class="nav-item" data-section="todo"><span class="nav-icon">✅</span><span>To-Do List</span></a>
+    <a href="#" class="nav-item" data-section="timer"><span class="nav-icon">⏱️</span><span>Study Timer</span></a>
+    <a href="#" class="nav-item" data-section="notes"><span class="nav-icon">📝</span><span>Notes</span></a>
+    <a href="#" class="nav-item" data-section="attendance"><span class="nav-icon">📊</span><span>Attendance</span></a>
+    <a href="#" class="nav-item" data-section="goals"><span class="nav-icon">🎯</span><span>Goals</span></a>
+    <a href="#" class="nav-item" data-section="timetable"><span class="nav-icon">📅</span><span>Timetable</span></a>
+    <a href="#" class="nav-item" data-section="exams"><span class="nav-icon">🏆</span><span>Exam Countdown</span></a>
+    <a href="#" class="nav-item" data-section="analytics"><span class="nav-icon">📈</span><span>Analytics</span></a>
+    <a href="#" class="nav-item" data-section="quotes"><span class="nav-icon">💬</span><span>Motivation</span></a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="date-display" id="sidebarDate"></div>
+  </div>
+</aside>
+
+<!-- MOBILE HAMBURGER -->
+<button class="hamburger" id="hamburger">☰</button>
+<div class="overlay" id="overlay"></div>
+
+<!-- MAIN CONTENT -->
+<main class="main" id="main">
+
+  <!-- ====== DASHBOARD ====== -->
+  <section class="section active" id="dashboard">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Good <span id="greeting-time">Morning</span>! 👋</h1>
+        <p class="page-subtitle">Here's your productivity overview</p>
+      </div>
+      <div class="header-time" id="liveTime"></div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card card-teal">
+        <div class="stat-icon">✅</div>
+        <div class="stat-info">
+          <div class="stat-value" id="stat-tasks">0</div>
+          <div class="stat-label">Tasks Done Today</div>
+        </div>
+      </div>
+      <div class="stat-card card-purple">
+        <div class="stat-icon">⏱️</div>
+        <div class="stat-info">
+          <div class="stat-value" id="stat-focus">0h</div>
+          <div class="stat-label">Focus Time Today</div>
+        </div>
+      </div>
+      <div class="stat-card card-orange">
+        <div class="stat-icon">🎯</div>
+        <div class="stat-info">
+          <div class="stat-value" id="stat-goals">0%</div>
+          <div class="stat-label">Goals Progress</div>
+        </div>
+      </div>
+      <div class="stat-card card-green">
+        <div class="stat-icon">📊</div>
+        <div class="stat-info">
+          <div class="stat-value" id="stat-attend">0%</div>
+          <div class="stat-label">Avg Attendance</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dashboard-grid">
+      <div class="dash-card">
+        <h3>📋 Today's Tasks</h3>
+        <div id="dash-todos" class="dash-list"></div>
+        <button class="btn-link" onclick="navigate('todo')">View All →</button>
+      </div>
+      <div class="dash-card">
+        <h3>🏆 Upcoming Exams</h3>
+        <div id="dash-exams" class="dash-list"></div>
+        <button class="btn-link" onclick="navigate('exams')">View All →</button>
+      </div>
+      <div class="dash-card quote-card">
+        <div class="quote-badge">Quote of the Day</div>
+        <p class="dash-quote" id="dash-quote-text"></p>
+        <span class="dash-quote-author" id="dash-quote-author"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== TO-DO LIST ====== -->
+  <section class="section" id="todo">
+    <div class="page-header">
+      <div><h1 class="page-title">To-Do List ✅</h1><p class="page-subtitle">Manage your daily tasks</p></div>
+    </div>
+    <div class="card">
+      <div class="todo-input-row">
+        <input type="text" id="todoInput" class="input" placeholder="Add a new task..." />
+        <select id="todoPriority" class="select">
+          <option value="high">🔴 High</option>
+          <option value="medium" selected>🟡 Medium</option>
+          <option value="low">🟢 Low</option>
+        </select>
+        <select id="todoCategory" class="select">
+          <option value="study">📚 Study</option>
+          <option value="assignment">📝 Assignment</option>
+          <option value="personal">🏠 Personal</option>
+          <option value="other">📌 Other</option>
+        </select>
+        <input type="date" id="todoDue" class="input" />
+        <button class="btn-primary" onclick="addTodo()">+ Add</button>
+      </div>
+      <div class="todo-filters">
+        <button class="filter-btn active" onclick="filterTodos('all', this)">All</button>
+        <button class="filter-btn" onclick="filterTodos('pending', this)">Pending</button>
+        <button class="filter-btn" onclick="filterTodos('done', this)">Completed</button>
+        <button class="filter-btn" onclick="filterTodos('high', this)">🔴 High</button>
+      </div>
+      <ul class="todo-list" id="todoList"></ul>
+      <div class="todo-progress-bar-wrap">
+        <div class="todo-progress-bar" id="todoProgressBar"></div>
+      </div>
+      <p class="todo-progress-label" id="todoProgressLabel"></p>
+    </div>
+  </section>
+
+  <!-- ====== STUDY TIMER ====== -->
+  <section class="section" id="timer">
+    <div class="page-header">
+      <div><h1 class="page-title">Study Timer ⏱️</h1><p class="page-subtitle">Pomodoro technique for deep focus</p></div>
+    </div>
+    <div class="timer-layout">
+      <div class="card timer-card">
+        <div class="timer-mode-tabs">
+          <button class="mode-tab active" onclick="setMode('pomodoro', this)">Pomodoro</button>
+          <button class="mode-tab" onclick="setMode('short', this)">Short Break</button>
+          <button class="mode-tab" onclick="setMode('long', this)">Long Break</button>
+        </div>
+        <div class="timer-display" id="timerDisplay">25:00</div>
+        <div class="timer-label" id="timerLabel">Focus Time</div>
+        <div class="timer-ring-wrap">
+          <svg class="timer-ring" viewBox="0 0 220 220">
+            <circle class="ring-bg" cx="110" cy="110" r="100"/>
+            <circle class="ring-progress" id="ringProgress" cx="110" cy="110" r="100"/>
+          </svg>
+        </div>
+        <div class="timer-controls">
+          <button class="btn-timer" id="startBtn" onclick="toggleTimer()">▶ Start</button>
+          <button class="btn-timer btn-reset" onclick="resetTimer()">↺ Reset</button>
+        </div>
+        <div class="session-count">Sessions today: <span id="sessionCount">0</span> 🍅</div>
+        <div class="timer-settings">
+          <label>Pomodoro (min): <input type="number" id="pomDur" value="25" min="1" max="60" class="num-input" onchange="updateDurations()" /></label>
+          <label>Short Break: <input type="number" id="shortDur" value="5" min="1" max="30" class="num-input" onchange="updateDurations()" /></label>
+          <label>Long Break: <input type="number" id="longDur" value="15" min="1" max="60" class="num-input" onchange="updateDurations()" /></label>
+        </div>
+      </div>
+      <div class="card">
+        <h3>🕑 Study Log</h3>
+        <div id="studyLog" class="study-log"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== NOTES ====== -->
+  <section class="section" id="notes">
+    <div class="page-header">
+      <div><h1 class="page-title">Notes Manager 📝</h1><p class="page-subtitle">Keep your notes organized</p></div>
+    </div>
+    <div class="notes-layout">
+      <div class="card notes-sidebar-panel">
+        <div class="note-add-row">
+          <input type="text" id="noteTitle" class="input" placeholder="Note title..." />
+          <select id="noteSubject" class="select">
+            <option>Mathematics</option><option>Physics</option><option>Chemistry</option>
+            <option>Biology</option><option>English</option><option>History</option><option>Other</option>
+          </select>
+          <button class="btn-primary" onclick="addNote()">+ New Note</button>
+        </div>
+        <div id="notesList" class="notes-list-panel"></div>
+      </div>
+      <div class="card notes-editor-panel">
+        <div id="noteEditorEmpty" class="note-empty-state">
+          <span>📝</span>
+          <p>Select a note to edit or create a new one</p>
+        </div>
+        <div id="noteEditorContent" style="display:none;height:100%">
+          <div class="note-editor-header">
+            <input type="text" id="noteEditTitle" class="input note-title-input" placeholder="Title..." />
+            <select id="noteEditSubject" class="select"></select>
+            <button class="btn-danger" onclick="deleteNote()">🗑 Delete</button>
+          </div>
+          <textarea id="noteBody" class="note-textarea" placeholder="Start writing your notes here..."></textarea>
+          <div class="note-footer">
+            <span id="noteWordCount">0 words</span>
+            <button class="btn-primary" onclick="saveNote()">💾 Save</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== ATTENDANCE ====== -->
+  <section class="section" id="attendance">
+    <div class="page-header">
+      <div><h1 class="page-title">Attendance Tracker 📊</h1><p class="page-subtitle">Track your class attendance</p></div>
+    </div>
+    <div class="card">
+      <div class="attend-add-row">
+        <input type="text" id="subjectName" class="input" placeholder="Subject name..." />
+        <input type="number" id="totalClasses" class="input" placeholder="Total classes" min="0" />
+        <input type="number" id="attendedClasses" class="input" placeholder="Attended" min="0" />
+        <button class="btn-primary" onclick="addSubject()">+ Add Subject</button>
+      </div>
+      <div id="attendanceList" class="attendance-list"></div>
+      <div class="attend-summary" id="attendSummary"></div>
+    </div>
+  </section>
+
+  <!-- ====== GOALS ====== -->
+  <section class="section" id="goals">
+    <div class="page-header">
+      <div><h1 class="page-title">Goal Tracker 🎯</h1><p class="page-subtitle">Set and achieve your goals</p></div>
+    </div>
+    <div class="card">
+      <div class="goal-add-row">
+        <input type="text" id="goalTitle" class="input" placeholder="Goal title..." />
+        <input type="date" id="goalDeadline" class="input" />
+        <select id="goalCategory" class="select">
+          <option>Academic</option><option>Health</option><option>Personal</option><option>Career</option>
+        </select>
+        <button class="btn-primary" onclick="addGoal()">+ Add Goal</button>
+      </div>
+      <div id="goalsList" class="goals-list"></div>
+    </div>
+  </section>
+
+  <!-- ====== TIMETABLE ====== -->
+  <section class="section" id="timetable">
+    <div class="page-header">
+      <div><h1 class="page-title">Timetable Planner 📅</h1><p class="page-subtitle">Plan your weekly schedule</p></div>
+    </div>
+    <div class="card">
+      <div class="timetable-add-row">
+        <select id="ttDay" class="select">
+          <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
+          <option>Thursday</option><option>Friday</option><option>Saturday</option>
+        </select>
+        <input type="time" id="ttStart" class="input" />
+        <input type="time" id="ttEnd" class="input" />
+        <input type="text" id="ttSubject" class="input" placeholder="Subject / Activity" />
+        <input type="text" id="ttRoom" class="input" placeholder="Room / Location" />
+        <button class="btn-primary" onclick="addTimetableEntry()">+ Add</button>
+      </div>
+      <div class="timetable-grid" id="timetableGrid"></div>
+    </div>
+  </section>
+
+  <!-- ====== EXAM COUNTDOWN ====== -->
+  <section class="section" id="exams">
+    <div class="page-header">
+      <div><h1 class="page-title">Exam Countdown 🏆</h1><p class="page-subtitle">Never miss an exam again</p></div>
+    </div>
+    <div class="card">
+      <div class="exam-add-row">
+        <input type="text" id="examName" class="input" placeholder="Exam / Subject name..." />
+        <input type="datetime-local" id="examDate" class="input" />
+        <select id="examType" class="select">
+          <option>Final Exam</option><option>Mid-term</option><option>Quiz</option>
+          <option>Assignment</option><option>Practical</option>
+        </select>
+        <button class="btn-primary" onclick="addExam()">+ Add</button>
+      </div>
+      <div id="examList" class="exam-list"></div>
+    </div>
+  </section>
+
+  <!-- ====== ANALYTICS ====== -->
+  <section class="section" id="analytics">
+    <div class="page-header">
+      <div><h1 class="page-title">Progress Analytics 📈</h1><p class="page-subtitle">Visualize your study performance</p></div>
+    </div>
+    <div class="analytics-grid">
+      <div class="card">
+        <h3>Weekly Focus Time (hrs)</h3>
+        <div class="chart-wrap">
+          <canvas id="focusChart" width="400" height="200"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Task Completion Rate</h3>
+        <div class="chart-wrap">
+          <canvas id="taskChart" width="400" height="200"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Attendance Overview</h3>
+        <div class="chart-wrap">
+          <canvas id="attendChart" width="400" height="200"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Goal Progress</h3>
+        <div class="chart-wrap">
+          <canvas id="goalChart" width="400" height="200"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== MOTIVATION ====== -->
+  <section class="section" id="quotes">
+    <div class="page-header">
+      <div><h1 class="page-title">Motivational Quotes 💬</h1><p class="page-subtitle">Stay inspired every day</p></div>
+    </div>
+    <div class="quotes-layout">
+      <div class="card quote-hero-card">
+        <div class="quote-hero-text" id="quoteHeroText"></div>
+        <div class="quote-hero-author" id="quoteHeroAuthor"></div>
+        <button class="btn-primary" onclick="newQuote()">🔀 New Quote</button>
+      </div>
+      <div class="card">
+        <h3>📌 Saved Quotes</h3>
+        <div id="savedQuotesList" class="saved-quotes"></div>
+      </div>
+    </div>
+    <div class="quotes-grid" id="quotesGrid"></div>
+  </section>
+
+</main>
+
+<!-- TOAST NOTIFICATION -->
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
